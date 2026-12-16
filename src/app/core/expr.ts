@@ -1,5 +1,5 @@
 // Avalia expressões simples no campo do valor: "36,2-24,6", "(95.55-32)/2", "1709.74+1484.09"
-export function evalExpr(input) {
+export function evalExpr(input: unknown): number | null {
   const s = String(input ?? '')
     .replace(/\s+/g, '')
     .replace(/,/g, '.')
@@ -10,13 +10,13 @@ export function evalExpr(input) {
   if (!s) return null;
   let i = 0;
   const peek = () => s[i];
-  function num() {
+  function num(): number {
     const m = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));
     if (!m) throw new Error('num');
     i += m[0].length;
     return parseFloat(m[0]);
   }
-  function factor() {
+  function factor(): number {
     if (peek() === '-') { i++; return -factor(); }
     if (peek() === '+') { i++; return factor(); }
     if (peek() === '(') {
@@ -28,7 +28,7 @@ export function evalExpr(input) {
     }
     return num();
   }
-  function term() {
+  function term(): number {
     let v = factor();
     while (peek() === '*' || peek() === '/') {
       const op = s[i++];
@@ -37,7 +37,7 @@ export function evalExpr(input) {
     }
     return v;
   }
-  function expr() {
+  function expr(): number {
     let v = term();
     while (peek() === '+' || peek() === '-') {
       const op = s[i++];
@@ -56,4 +56,4 @@ export function evalExpr(input) {
 }
 
 // true se o texto tem contas (e não é só um número)
-export const hasOps = (s) => /[\d.,)]\s*[-+*/×÷−]/.test(String(s ?? ''));
+export const hasOps = (s: unknown) => /[\d.,)]\s*[-+*/×÷−]/.test(String(s ?? ''));

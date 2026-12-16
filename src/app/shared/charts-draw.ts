@@ -1,4 +1,6 @@
-// Gráficos em SVG, feitos à mão (sem dependências), com toque/hover para ver valores
+// Gráficos em SVG feitos à mão (sem dependências), com toque/hover para ver valores.
+// Usados pelos componentes de shared/charts.component.ts.
+// @ts-nocheck
 const NS = 'http://www.w3.org/2000/svg';
 const fmt = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
 const fmt0 = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 0 });
@@ -137,12 +139,3 @@ export function lineChart(el, { labels, values, height = 190, name = 'Saldo' }) 
   el.addEventListener('pointerleave', (ev) => { if (ev.pointerType !== 'mouse') return; tip.hidden = true; cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); });
 }
 
-// Barras horizontais com rótulo e valor (ex.: gastos por categoria)
-export function hbars(rows, { onClickAttr } = {}) {
-  const max = Math.max(...rows.map((r) => Math.abs(r.value)), 1);
-  return `<div class="hbars">${rows.map((r) => `
-    <div class="hbar" ${onClickAttr ? onClickAttr(r) : ''}>
-      <div class="hbar-top"><span>${esc(r.label)}</span><span class="${r.value > 0 ? 'pos' : ''}">${r.value > 0 ? '+' : ''}${money(r.value)}</span></div>
-      <div class="hbar-track"><div class="hbar-fill ${r.value > 0 ? 'pos' : ''}" style="width:${(Math.abs(r.value) / max) * 100}%"></div></div>
-    </div>`).join('')}</div>`;
-}
