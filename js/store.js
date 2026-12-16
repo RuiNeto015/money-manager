@@ -1,5 +1,7 @@
 // Camada de dados: Supabase (produção) ou localStorage (modo demonstração)
-export const TABLES = ['categories', 'months', 'incomes', 'transactions', 'extras'];
+export const TABLES = ['categories', 'sources', 'tags', 'months', 'incomes', 'transactions', 'extras'];
+// Tabelas acrescentadas depois da primeira versão: se faltarem, a app funciona na mesma e avisa
+const OPTIONAL = ['sources', 'tags'];
 
 const num = (v) => (v === null || v === undefined ? null : Number(v));
 function normalize(table, r) {
@@ -13,10 +15,11 @@ function normalize(table, r) {
 export class LocalStore {
   constructor(key = 'money-demo-db') {
     this.key = key;
-    this.db = JSON.parse(localStorage.getItem(key) || 'null') || Object.fromEntries(TABLES.map((t) => [t, []]));
+    this.db = JSON.parse(localStorage.getItem(key) || 'null') || {};
+    for (const t of TABLES) this.db[t] ||= [];
   }
   save() { localStorage.setItem(this.key, JSON.stringify(this.db)); }
-  async loadAll() { return structuredClone(this.db); }
+  async loadAll() { return { ...structuredClone(this.db), _missing: [] }; }
   async insert(table, rows) {
     const arr = (Array.isArray(rows) ? rows : [rows]).map((r) =>
       normalize(table, { id: crypto.randomUUID(), created_at: new Date().toISOString(), ...r }));
@@ -43,16 +46,17 @@ export class LocalStore {
   }
 }
 
-const ORDER = { categories: 'id', months: 'year', incomes: 'id', transactions: 'id', extras: 'id' };
+const ORDER = { categories: 'id', sources: 'id', tags: 'id', months: 'year', incomes: 'id', transactions: 'id', extras: 'id' };
 
 export class SupaStore {
   constructor(sb, userId) { this.sb = sb; this.userId = userId; }
   async loadAll() {
-    const out = {};
+    const out = { _missing: [] };
     await Promise.all(TABLES.map(async (t) => {
       const rows = [];
       for (let from = 0; ; from += 1000) {
         const { data, error } = await this.sb.from(t).select('*').order(ORDER[t]).range(from, from + 999);
+        if (error && OPTIONAL.includes(t)) { out._missing.push(t); break; }
         if (error) throw error;
         rows.push(...data);
         if (data.length < 1000) break;

@@ -1,5 +1,5 @@
 // Guarda a "casca" da app para abrir instantaneamente; os dados vêm sempre do Supabase.
-const VERSION = 'money-v1';
+const VERSION = 'money-v2';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/store.js', 'js/expr.js', 'js/charts.js', 'config.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 

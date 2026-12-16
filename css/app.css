@@ -42,6 +42,8 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* evita o zoom do iPhone ao tocar duas vezes seguidas num botão */
+html, button, a, input, label, select { touch-action: manipulation; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
 body {
   font: 16px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
@@ -63,29 +65,36 @@ code { font: 13px ui-monospace, Menlo, monospace; background: var(--card-2); pad
 .spacer { height: calc(96px + var(--safe-b)); }
 
 /* Cabeçalhos */
-.mhead { display: flex; align-items: center; justify-content: space-between; padding: 6px 0 4px; }
-.mhead h1 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: -.01em; }
-.phead { padding: 14px 4px 6px; }
+.mhead { display: flex; align-items: center; gap: 2px; padding: 6px 0 4px; }
+.mhead h1 { font-size: 20px; font-weight: 700; margin: 0 4px; letter-spacing: -.01em; flex: 1; text-align: center; }
+.mhead .gear { margin-left: 6px; }
+.phead { padding: 0 4px 6px; }
+.phead-top { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+.gear svg { width: 22px; height: 22px; }
 .phead h1 { font-size: 32px; font-weight: 800; margin: 0; letter-spacing: -.02em; }
 .phead p { margin: 2px 0 0; }
-.back { color: var(--accent); font-size: 16px; display: inline-block; margin-bottom: 6px; }
+.back { color: var(--accent); font-size: 16px; display: inline-block; }
 .icon-btn { width: 40px; height: 40px; border-radius: 20px; font-size: 26px; line-height: 1; color: var(--accent); display: grid; place-items: center; }
 .icon-btn:active { background: var(--track); }
 .icon-btn.sm { width: 32px; height: 32px; font-size: 15px; color: var(--text-2); }
-.icon-btn:disabled { opacity: .25; }
+.icon-btn:disabled { opacity: .2; pointer-events: none; }
 
 /* Saldo */
 .hero { background: var(--card); border-radius: 20px; padding: 18px 18px 8px; margin: 6px 0 14px; box-shadow: var(--shadow); }
 .hero.small { padding-bottom: 14px; }
 .hero-label { font-size: 13px; color: var(--text-2); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
-.hero-value { font-size: 40px; font-weight: 800; letter-spacing: -.03em; margin: 2px 0 8px; }
-.bank { display: inline-block; font-size: 14px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 6px 12px; margin-bottom: 10px; }
+.hero-value { font-size: 40px; font-weight: 800; letter-spacing: -.03em; margin: 2px 0 2px; }
+.hero-sub { font-size: 14px; color: var(--text-2); margin-bottom: 10px; }
+.hero.small .hero-value { margin-bottom: 6px; }
+.bank { display: inline-block; margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 6px 12px; margin-bottom: 10px; }
 .bank.warn { color: var(--warn); background: var(--warn-soft); }
 .flow { border-top: 1px solid var(--sep); }
 .flow > * { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 10px 0; font-size: 15px; border-bottom: 1px solid var(--sep); }
 .flow > *:last-child { border-bottom: 0; }
 .flow span { color: var(--text-2); }
 .flow b { font-weight: 600; }
+.flow .flow-main span { color: var(--text); font-weight: 600; }
+.flow .flow-main b { font-size: 18px; font-weight: 700; }
 .flow button span::after { content: ' ›'; color: var(--text-2); }
 
 /* Cartões e linhas */
@@ -109,8 +118,8 @@ code { font: 13px ui-monospace, Menlo, monospace; background: var(--card-2); pad
 .badge.warn { background: var(--warn-soft); color: var(--warn); }
 .tag { font-style: normal; color: var(--accent); font-weight: 500; }
 .expr { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
-.day { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); padding: 14px 0 2px; font-weight: 600; }
-.day span:first-child::first-letter { text-transform: uppercase; }
+.day { font-size: 13px; color: var(--text-2); padding: 14px 0 2px; font-weight: 600; }
+.day::first-letter { text-transform: uppercase; }
 .empty { color: var(--text-2); padding: 12px 0; margin: 0; font-size: 15px; }
 .total-row { display: flex; justify-content: space-between; padding: 12px 0 4px; border-top: 1px solid var(--sep); margin-top: 6px; font-weight: 700; }
 .cat-row.archived .row-title { color: var(--text-2); text-decoration: line-through; }
@@ -123,6 +132,7 @@ code { font: 13px ui-monospace, Menlo, monospace; background: var(--card-2); pad
 .btn.link { color: var(--accent); padding: 8px 4px; font-weight: 400; }
 .btn.link.strong { font-weight: 700; }
 .btn.small { padding: 6px 12px; font-size: 14px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; }
+.btn.tiny { padding: 5px 10px; font-size: 13px; font-weight: 600; color: var(--text-2); background: var(--card-2); border-radius: 999px; white-space: nowrap; }
 .btn.danger { color: var(--danger); background: var(--card-2); }
 .btn.block { width: 100%; margin-top: 18px; }
 .btn:disabled { opacity: .5; }
@@ -251,3 +261,6 @@ code { font: 13px ui-monospace, Menlo, monospace; background: var(--card-2); pad
 .toast { position: fixed; left: 50%; bottom: calc(92px + var(--safe-b)); transform: translateX(-50%); background: rgba(30, 30, 32, .92); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 15px; z-index: 100; transition: opacity .3s; max-width: 90vw; }
 .toast.err { background: var(--danger); }
 .toast.out { opacity: 0; }
+
+.banner { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 10px 14px; margin: 8px 0; font-size: 14px; }
+.banner code { background: transparent; padding: 0; color: inherit; }
