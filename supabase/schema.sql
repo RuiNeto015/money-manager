@@ -68,6 +68,12 @@ create table if not exists public.extras (
 );
 create index if not exists extras_user_date on public.extras (user_id, date);
 
+-- Acesso pela API (necessário se o projeto foi criado sem "Grant API access to new tables automatically")
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on
+  public.categories, public.months, public.incomes, public.transactions, public.extras
+  to authenticated;
+
 -- Segurança: cada utilizador só vê e altera os seus próprios dados
 do $$
 declare t text;
