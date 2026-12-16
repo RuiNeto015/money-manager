@@ -158,7 +158,8 @@ function renderLogin(mode = 'login') {
     const f = new FormData(ev.target);
     const creds = { email: f.get('email'), password: f.get('password') };
     $('#msg').textContent = 'Aguarda…';
-    const { data, error } = mode === 'login' ? await sb.auth.signInWithPassword(creds) : await sb.auth.signUp(creds);
+    const { data, error } = mode === 'login' ? await sb.auth.signInWithPassword(creds)
+      : await sb.auth.signUp({ ...creds, options: { emailRedirectTo: location.origin + location.pathname } });
     if (error) { $('#msg').textContent = error.message; return; }
     if (!data.session) { $('#msg').textContent = 'Conta criada. Confirma o email e depois entra.'; return; }
     start(new SupaStore(sb, data.session.user.id), data.session.user);
