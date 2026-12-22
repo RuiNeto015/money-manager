@@ -84,8 +84,11 @@ export class ListItemSheetComponent {
   imports: [PageHeadComponent, IconComponent, ChipsComponent, RouterLink],
   template: `
     <app-page-head title="Definições" [settings]="false" back="/" />
-    @if (data.missing().length) {
+    @if (data.missing().includes('sources') || data.missing().includes('tags')) {
       <div class="banner">Falta correr a atualização <code>supabase/updates/2026-12-16-empresas-etiquetas.sql</code> no Supabase. Até lá não dá para gerir empresas nem etiquetas.</div>
+    }
+    @if (data.missing().includes('notes')) {
+      <div class="banner">Falta correr a atualização <code>supabase/updates/2026-12-22-notas.sql</code> no Supabase para usar as notas.</div>
     }
     <section class="card">
       <div class="card-head"><h2>Conta</h2></div>

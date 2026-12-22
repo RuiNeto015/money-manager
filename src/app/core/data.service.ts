@@ -284,6 +284,17 @@ export class DataService {
     if (t) await this.remove('tags', t.id);
   }
 
+  /* Notas */
+  readonly notes = computed(() => [...this.db().notes].sort((a, b) => b.updated_at.localeCompare(a.updated_at)));
+  async noteCreate(): Promise<string> {
+    const now = new Date().toISOString();
+    const [n] = await this.insert<{ id: string }>('notes', { content: '', updated_at: now });
+    return n.id;
+  }
+  noteSave(id: string, content: string) {
+    return this.update('notes', id, { content, updated_at: new Date().toISOString() });
+  }
+
   /* ───────────── Cópia de segurança ───────────── */
 
   exportJSON(): string {
@@ -300,10 +311,11 @@ export class DataService {
       };
     });
     return JSON.stringify({
-      version: 2, exported_at: new Date().toISOString(),
+      version: 3, exported_at: new Date().toISOString(),
       categories: this.categories().map((c) => c.name),
       sources: this.sources().map((c) => c.name),
       tags: d.tags.map((t) => t.name),
+      notes: d.notes.map(({ content, created_at, updated_at }) => ({ content, created_at, updated_at })),
       months,
     }, null, 1);
   }
@@ -335,6 +347,8 @@ export class DataService {
     if (exs.length) await this.insert('extras', exs);
     for (const n of data.sources || []) await this.ensureSource(n);
     for (const n of data.tags || []) await this.ensureTag(n);
+    const notes = (data.notes || []).filter((n: any) => n?.content?.trim() && !this.db().notes.some((x) => x.content === n.content));
+    if (notes.length && !this.missing().includes('notes')) await this.insert('notes', notes);
     await this.syncNames();
   }
 }

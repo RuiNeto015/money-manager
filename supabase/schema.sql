@@ -31,6 +31,15 @@ create table if not exists public.tags (
   unique (user_id, name)
 );
 
+-- Notas em texto simples (a primeira linha serve de título)
+create table if not exists public.notes (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null default auth.uid() references auth.users on delete cascade,
+  content    text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 -- Um registo por mês, só quando é preciso fixar o saldo inicial à mão
 create table if not exists public.months (
   user_id          uuid not null default auth.uid() references auth.users on delete cascade,
@@ -92,14 +101,14 @@ create index if not exists extras_user_date on public.extras (user_id, date);
 -- Acesso pela API (necessário se o projeto foi criado sem "Grant API access to new tables automatically")
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on
-  public.categories, public.sources, public.tags, public.months, public.incomes, public.transactions, public.extras
+  public.categories, public.sources, public.tags, public.notes, public.months, public.incomes, public.transactions, public.extras
   to authenticated;
 
 -- Segurança: cada utilizador só vê e altera os seus próprios dados
 do $$
 declare t text;
 begin
-  foreach t in array array['categories','sources','tags','months','incomes','transactions','extras'] loop
+  foreach t in array array['categories','sources','tags','notes','months','incomes','transactions','extras'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "own rows" on public.%I', t);
     execute format('create policy "own rows" on public.%I for all to authenticated

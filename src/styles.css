@@ -304,3 +304,14 @@ app-root { display: block; }
 .chip.swatch.on i { box-shadow: 0 0 0 2px #fff; }
 a.chip { display: inline-block; }
 app-bar-chart, app-line-chart { display: block; }
+
+/* v4: botão + a flutuar por cima da barra (a barra tem agora 5 separadores) */
+.fab { position: fixed; right: 18px; bottom: calc(76px + var(--safe-b)); z-index: 11; margin-top: 0; }
+/* Notas */
+.note-editor {
+  display: block; width: 100%; min-height: calc(100vh - 220px); border: 0; outline: none; resize: none;
+  background: var(--card); color: var(--text); border-radius: var(--r); padding: 16px;
+  font: 17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  margin-bottom: calc(96px + var(--safe-b));
+}
+.phead-top .btn.link.danger { color: var(--danger); }

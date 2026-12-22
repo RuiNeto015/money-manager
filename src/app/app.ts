@@ -1,7 +1,9 @@
 // Estrutura da app: entrada, páginas, barra de separadores, folhas e avisos
 import { Component, inject, signal } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs';
 import { SwUpdate } from '@angular/service-worker';
 import { AuthService } from './core/auth.service';
 import { DataService } from './core/data.service';
@@ -27,12 +29,13 @@ type Phase = 'loading' | 'setup' | 'login' | 'ready';
       @case ('ready') {
         @if (!data.loaded()) { <div class="loading">A carregar…</div> }
         @else { <main id="view"><router-outlet /></main> }
+        @if (!onNotes()) { <button class="fab" aria-label="Adicionar movimento" (click)="sheets.openForm('mov')">+</button> }
         <nav class="tabbar">
           <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }"><app-icon name="mes" /><span>Mês</span></a>
           <a routerLink="/acertos" routerLinkActive="on"><app-icon name="acertos" /><span>Acertos</span></a>
-          <button class="fab" aria-label="Adicionar" (click)="sheets.openForm('mov')">+</button>
           <a routerLink="/etiquetas" routerLinkActive="on"><app-icon name="etiquetas" /><span>Etiquetas</span></a>
           <a routerLink="/graficos" routerLinkActive="on"><app-icon name="graficos" /><span>Gráficos</span></a>
+          <a routerLink="/notas" routerLinkActive="on"><app-icon name="notas" /><span>Notas</span></a>
         </nav>
       }
     }
@@ -52,6 +55,10 @@ export class App {
   private theme = inject(ThemeService); // aplica o tema logo ao arrancar
   private swUpdate = inject(SwUpdate);
   protected phase = signal<Phase>('loading');
+  private router = inject(Router);
+  /** nas notas não aparece o botão + (é para movimentos) */
+  protected onNotes = toSignal(this.router.events.pipe(
+    filter((e) => e instanceof NavigationEnd), map(() => this.router.url.startsWith('/notas'))), { initialValue: false });
 
   constructor() {
     this.sheets.forms.mov = TxFormComponent;

@@ -2,11 +2,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { DB, Table } from './models';
 
-export const TABLES: Table[] = ['categories', 'sources', 'tags', 'months', 'incomes', 'transactions', 'extras'];
+export const TABLES: Table[] = ['categories', 'sources', 'tags', 'months', 'incomes', 'transactions', 'extras', 'notes'];
 /** Tabelas acrescentadas depois da primeira versão: se faltarem, a app funciona e avisa */
-const OPTIONAL: Table[] = ['sources', 'tags'];
+const OPTIONAL: Table[] = ['sources', 'tags', 'notes'];
 const ORDER: Record<Table, string> = {
-  categories: 'id', sources: 'id', tags: 'id', months: 'year', incomes: 'id', transactions: 'id', extras: 'id',
+  categories: 'id', sources: 'id', tags: 'id', months: 'year', incomes: 'id', transactions: 'id', extras: 'id', notes: 'id',
 };
 
 type Row = Record<string, any>;

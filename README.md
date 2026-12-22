@@ -20,6 +20,7 @@ O objetivo é saber **quanto se gastou** em cada mês e confirmar que **as conta
 | **Saldo inicial** | É o valor atual do mês anterior. Pode ser fixado à mão (ex.: quando se muda de banco). |
 | **Etiqueta** | Junta movimentos e acertos de vários meses, ex.: "Natal" (prendas em novembro e dezembro) ou "Paris". Não mexe em valores. |
 | **Categoria / Empresa** | Listas que cada pessoa gere nas Definições. |
+| **Nota** | Texto simples, sem ligação aos valores. A primeira linha é o título e a nota guarda-se sozinha. |
 
 **Exemplos do que mexe em quê:**
 - Apagar um **movimento** muda o gasto do mês e o valor atual.
@@ -27,7 +28,7 @@ O objetivo é saber **quanto se gastou** em cada mês e confirmar que **as conta
 - Apagar uma **etiqueta** só a tira dos movimentos, sem mexer em valores.
 - Uma alteração no valor atual passa para os meses seguintes, até ao primeiro mês com o saldo inicial fixado.
 
-**Páginas:** Mês · Acertos · Etiquetas · Gráficos · ⚙ Definições (conta, aspeto, empresas, categorias, cópias de segurança).
+**Páginas:** Mês · Acertos · Etiquetas · Gráficos · Notas · ⚙ Definições (conta, aspeto, empresas, categorias, cópias de segurança).
 
 Cada conta só vê os seus próprios dados, por isso amigos podem usar a mesma app (ver [Dar acesso a amigos](#dar-acesso-a-amigos)).
 
@@ -39,9 +40,10 @@ Cada conta só vê os seus próprios dados, por isso amigos podem usar a mesma a
 │ App Angular (PWA)    │◀─────────│ GitHub Pages        │        │ Auth: email + password   │
 │ - signals (estado)   │  serve   │ (site estático)     │        │ Postgres + RLS           │
 │ - service worker     │          └─────────▲───────────┘        │  categories, sources,    │
-│   (abre sem rede)    │                    │ build              │  tags, months, incomes,  │
-│                      │          ┌─────────┴───────────┐        │  transactions, extras    │
-│                      │          │ GitHub Actions      │        └────────────▲─────────────┘
+│   (abre sem rede)    │                    │ build              │  tags, notes, months,    │
+│                      │          ┌─────────┴───────────┐        │  incomes, transactions,  │
+│                      │          │ GitHub Actions      │        │  extras                  │
+│                      │          │                     │        └────────────▲─────────────┘
 │                      │          │ npm ci + ng build   │                     │
 │                      │──────────┴─────────────────────┴─────────────────────┘
 └──────────────────────┘         supabase-js (HTTPS, chave publishable + sessão do utilizador)
@@ -63,6 +65,7 @@ Cada conta só vê os seus próprios dados, por isso amigos podem usar a mesma a
 | `extras` | Acertos: `type` (divida, investimento, recebido, grupo, ajuste), `amount`, `group_name` (etiqueta), `settled_date` (dívida paga) |
 | `months` | Só para meses com o saldo inicial fixado (`opening_override`) |
 | `categories`, `sources`, `tags` | Listas de cada utilizador (nome, ordem, escondida) |
+| `notes` | Notas: `content` (texto simples), `updated_at` |
 
 Todas as tabelas têm `user_id` e a mesma regra RLS. O esquema completo está em `supabase/schema.sql`. As alterações posteriores estão em `supabase/updates/`, para correr uma vez no SQL Editor.
 
@@ -86,7 +89,7 @@ src/
     │   └── expr.ts          Contas no campo do valor (36,2-24,6)
     ├── shared/          Componentes reutilizáveis: ícones, chips, campo do valor, gráficos, linhas, cabeçalhos
     └── features/        Uma pasta por página, e os formulários
-        ├── month/  acertos/  tags/  charts/  settings/  auth/
+        ├── month/  acertos/  tags/  charts/  notes/  settings/  auth/
         └── forms/           Movimento, acerto, rendimento e folhas pequenas (confirmar, nome, palavra-passe)
 supabase/
 ├── schema.sql           Base de dados completa, para instalações novas

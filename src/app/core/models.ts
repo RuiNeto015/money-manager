@@ -70,6 +70,14 @@ export interface Extra {
   created_at?: string;
 }
 
+/** Nota em texto simples: a primeira linha serve de título */
+export interface Note {
+  id: string;
+  content: string;
+  created_at?: string;
+  updated_at: string;
+}
+
 export interface DB {
   categories: Category[];
   sources: Source[];
@@ -78,6 +86,7 @@ export interface DB {
   incomes: Income[];
   transactions: Tx[];
   extras: Extra[];
+  notes: Note[];
   /** tabelas que ainda não existem no Supabase (atualização por correr) */
   _missing: string[];
 }
@@ -85,7 +94,7 @@ export interface DB {
 export type Table = Exclude<keyof DB, '_missing'>;
 
 export const EMPTY_DB: DB = {
-  categories: [], sources: [], tags: [], months: [], incomes: [], transactions: [], extras: [], _missing: [],
+  categories: [], sources: [], tags: [], months: [], incomes: [], transactions: [], extras: [], notes: [], _missing: [],
 };
 
 // A ordem aqui é a ordem das secções na página Acertos
